@@ -27,7 +27,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500&display=swap">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#F7EEE3}
-#stage{position:absolute;left:50%;top:50%;width:420px;height:800px;transform-origin:center center}
+body{display:flex;align-items:center;justify-content:center}
+#stage{position:relative;flex:none;width:420px;height:800px}
 
 body{margin:0}
 .bk{position:absolute;left:30px;top:36px;width:360px;height:700px;perspective:1800px;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none}
@@ -311,7 +312,7 @@ var target=new Date('2027-01-02T09:30:00+07:00').getTime();
 function p2(n){return String(n).padStart(2,'0')}
 function tick(){var d=Math.max(0,target-Date.now());$('days').textContent=p2(Math.floor(d/864e5));$('hours').textContent=p2(Math.floor(d/36e5)%24);$('mins').textContent=p2(Math.floor(d/6e4)%60);$('secs').textContent=p2(Math.floor(d/1e3)%60)}
 tick();setInterval(tick,1000);
-function fit(){var s=Math.min(innerWidth/420,innerHeight/800);$('stage').style.transform='translate(-50%,-50%) scale('+s+')'}
+function fit(){var s=Math.min(innerWidth/420,innerHeight/800),e=$('stage');if('zoom' in e.style){e.style.zoom=s}else{e.style.position='absolute';e.style.left='50%';e.style.top='50%';e.style.transform='translate(-50%,-50%) scale('+s+')'}}
 fit();addEventListener('resize',fit);render();
 </script>
 </body>
