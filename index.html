@@ -344,6 +344,21 @@ fit();addEventListener('resize',fit);render();
  EMO.forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x;b.setAttribute('aria-label','Chèn '+x);
   b.addEventListener('click',function(){var s=ta.selectionStart==null?ta.value.length:ta.selectionStart,e=ta.selectionEnd==null?s:ta.selectionEnd;
    if(ta.value.length-(e-s)+x.length>500)return;ta.value=ta.value.slice(0,s)+x+ta.value.slice(e);var p=s+x.length;ta.focus();ta.setSelectionRange(p,p);cnt()});box.appendChild(b)});
+
+ /* Lọc nội dung không phù hợp (phía trình duyệt; phía server xem supabase.sql) */
+ var BAD_D=['lồn','địt','đụ','đéo','cặc','buồi','đĩ','đù','chó đẻ','mẹ mày','thằng chó','con chó','óc chó','ngu như','đồ ngu','khốn nạn','mất dạy','súc vật','đồ điên','cút đi','chết đi'];
+ var BAD_N=['dm','dmm','dcm','dkm','vcl','vkl','vl','clgt','cmm','cc','cl','dit','du ma','dit me','con di','fuck','fck','shit','bitch','asshole','dick','pussy','cunt','slut','nigg'];
+ function strip(t){return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
+ function leet(t){return t.replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/@/g,'a').replace(/\$/g,'s')}
+ function hit(t,list){var re=new RegExp('(^|[^\\p{L}\\p{N}])('+list.join('|')+')(?=$|[^\\p{L}\\p{N}])','u');return re.test(t)}
+ function badText(t){
+  var low=t.toLowerCase();
+  if(/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|vn|xyz|top|info|io|me|ly|cc|club)\b)/i.test(t))return 'Lời chúc không được chứa đường dẫn (link).';
+  if(/(\+?84|0)[\s.\-]?\d(?:[\s.\-]?\d){8,}/.test(t))return 'Lời chúc không được chứa số điện thoại.';
+  if(hit(low,BAD_D)||hit(leet(strip(t)),BAD_N)||hit(strip(t).replace(/[^a-z0-9\s]/g,''),BAD_N))return 'Lời chúc có từ ngữ chưa phù hợp, bạn vui lòng chỉnh lại nhé 🙏';
+  if(/(.)\1{9,}/.test(t))return 'Nội dung có vẻ là spam, bạn vui lòng chỉnh lại nhé.';
+  return '';
+ }
  function cnt(){$('wcount').textContent=ta.value.length+'/500'}ta.addEventListener('input',cnt);
  function ago(t){var s=(Date.now()-new Date(t).getTime())/1000;if(s<60)return'vừa xong';if(s<3600)return Math.floor(s/60)+' phút trước';if(s<86400)return Math.floor(s/3600)+' giờ trước';if(s<2592000)return Math.floor(s/86400)+' ngày trước';return new Date(t).toLocaleDateString('vi-VN')}
  function item(w){var d=document.createElement('div');d.className='wi';var a=document.createElement('div'),n=document.createElement('span'),t=document.createElement('span'),m=document.createElement('div');
@@ -364,6 +379,7 @@ fit();addEventListener('resize',fit);render();
   if($('whp').value)return;
   var name=nm.value.trim(),text=ta.value.trim();
   if(!name||!text){msg.textContent='Vui lòng nhập tên và lời chúc.';return}
+  var bad=badText(name+' \n '+text);if(bad){msg.textContent=bad;return}
   var last=+localStorage.getItem('wish_last')||0;if(Date.now()-last<20000){msg.textContent='Bạn vừa gửi xong, vui lòng chờ một chút nhé.';return}
   btn.disabled=true;msg.textContent='Đang gửi…';
   save({name:name.slice(0,40),message:text.slice(0,500)}).then(function(){localStorage.setItem('wish_last',Date.now());ta.value='';cnt();msg.textContent='Cảm ơn bạn! Lời chúc đã được gửi 💕';return load()})

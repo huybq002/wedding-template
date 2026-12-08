@@ -11,4 +11,9 @@ Thiệp cưới web (Như Ngọc & Huỳnh Đức). Trang tĩnh: `index.html` + 
    ```
    (anon key được phép public vì quyền đã bị giới hạn bởi RLS: chỉ xem + thêm.)
 
+## Chặn nội dung không phù hợp
+- Trình duyệt chặn: từ tục (có dấu/không dấu, viết tắt như dm, vcl…), link, số điện thoại, spam lặp ký tự.
+- Server (trigger trong `supabase.sql`) kiểm tra lại các quy tắc trên nên không thể lách bằng cách sửa JS.
+- Ẩn thủ công: vào Table Editor, đặt cột `hidden = true` cho lời chúc cần ẩn. Danh sách từ cấm sửa ở `BAD_D`/`BAD_N` trong `index.html` và `bad_d`/`bad_n` trong `supabase.sql`.
+
 Khi chưa điền cấu hình, lời chúc chỉ lưu tạm trên trình duyệt (để xem thử). Muốn xoá lời chúc không phù hợp: vào Table Editor của Supabase.
