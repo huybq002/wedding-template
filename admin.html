@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quản trị thiệp cưới</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F7EEE3;color:#42291F;font:400 15px/1.5 'Be Vietnam Pro',sans-serif;padding:24px 16px 60px}
+.w{max-width:520px;margin:0 auto}
+h1{font:400 40px 'Great Vibes',cursive;color:#8A5A4C;margin:0;text-align:center}
+.sub{text-align:center;color:#8A5A4C;font-size:13px;margin-bottom:18px}
+.card{background:#FBF3E8;border:1px solid #E5CFC0;border-radius:10px;padding:18px;margin-top:14px;box-shadow:0 2px 12px rgba(66,41,31,.08)}
+h2{margin:0 0 12px;font-size:16px;color:#8A5A4C}
+label{display:block;font-size:13px;font-weight:500;margin:12px 0 4px}
+input[type=text],input[type=url],input[type=email],input[type=password]{width:100%;border:1px solid #D9B8A8;background:#FFFAF2;border-radius:6px;padding:10px 12px;font:inherit;outline:none}
+input:focus{border-color:#8A5A4C;box-shadow:0 0 0 2px rgba(201,143,126,.25)}
+input[type=range]{width:100%;accent-color:#C98F7E}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.row span{font-size:14px}
+.sw{position:relative;width:44px;height:24px;flex:none}.sw input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;background:#D9B8A8;border-radius:12px;transition:.2s}.sw i:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:9px;background:#fff;transition:.2s}
+.sw input:checked+i{background:#C98F7E}.sw input:checked+i:after{transform:translateX(20px)}
+.sw input:focus-visible+i{outline:2px solid #42291F;outline-offset:2px}
+button,.file{display:inline-block;border:0;border-radius:22px;background:#C98F7E;color:#fff;font:500 14px 'Be Vietnam Pro',sans-serif;padding:10px 20px;cursor:pointer}
+button:hover,.file:hover{background:#B87D6C}button:disabled{opacity:.6;cursor:default}
+button.ghost,.file{background:transparent;color:#8A5A4C;border:1px solid #D9A48F}button.ghost:hover,.file:hover{background:#F0DACB}
+.file input{display:none}
+.msg{min-height:20px;margin-top:10px;font-size:13px;color:#8A5A4C}.msg.err{color:#B3402E}
+audio{width:100%;height:40px;margin-top:10px;display:block}
+.note{font-size:12px;color:#8A5A4C;margin-top:6px}
+.demo{background:#FFF1D6;border:1px solid #E8CF9A;border-radius:8px;padding:10px 12px;font-size:12.5px;margin-top:14px}
+.top{display:flex;justify-content:space-between;align-items:center}
+a{color:#8A5A4C}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>Quản trị thiệp cưới</h1>
+  <div class="sub">Cài đặt nhạc nền · <a href="index.html" target="_blank" rel="noopener">Xem thiệp</a></div>
+  <div class="demo hide" id="demo"><b>Chế độ thử:</b> chưa cấu hình Supabase trong <code>config.js</code>, cài đặt chỉ lưu trên trình duyệt này (không có mật khẩu). Chỉ dùng được liên kết nhạc, chưa tải file lên được.</div>
+
+  <form class="card hide" id="login" autocomplete="on">
+    <h2>Đăng nhập quản trị</h2>
+    <label for="em">Email</label><input type="email" id="em" autocomplete="username" required>
+    <label for="pw">Mật khẩu</label><input type="password" id="pw" autocomplete="current-password" required>
+    <div style="margin-top:14px"><button type="submit" id="lbtn">Đăng nhập</button></div>
+    <div class="msg" id="lmsg" role="status"></div>
+  </form>
+
+  <div id="panel" class="hide">
+    <div class="card">
+      <div class="top"><h2 style="margin:0">Nhạc nền</h2><button class="ghost" id="out" style="padding:6px 14px;font-size:12px">Đăng xuất</button></div>
+      <div class="row"><span>Hiển thị đĩa nhạc ở thiệp</span><label class="sw"><input type="checkbox" id="en" aria-label="Bật nhạc"><i></i></label></div>
+      <label for="ti">Tên bài hát (tuỳ chọn)</label><input type="text" id="ti" maxlength="80" placeholder="VD: Marry You">
+      <label for="ur">Liên kết file nhạc (mp3, m4a, ogg…)</label><input type="url" id="ur" placeholder="https://…/nhac.mp3">
+      <div style="margin-top:10px" id="upbox"><label class="file">Tải file nhạc lên<input type="file" id="fi" accept="audio/*"></label><span class="note" id="fn" style="margin-left:8px">Tối đa 10MB</span></div>
+      <div class="row"><span>Tự phát khi khách chạm vào thiệp</span><label class="sw"><input type="checkbox" id="ap" aria-label="Tự phát"><i></i></label></div>
+      <div class="note">Trình duyệt không cho phát nhạc khi chưa có thao tác của khách, nên nhạc sẽ bắt đầu ở lần chạm/cuộn đầu tiên.</div>
+      <label for="vo">Âm lượng: <b id="vov">70</b>%</label><input type="range" id="vo" min="0" max="100" value="70">
+      <audio id="pv" controls preload="none" style="visibility:hidden"></audio>
+      <div style="margin-top:16px"><button id="save">Lưu cài đặt</button></div>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var cfg=WISH_CFG,remote=!!(cfg.url&&cfg.key),base=remote?cfg.url.replace(/\/$/,''):'',BUCKET='music';
+var tok=null;
+function setMsg(el,t,err){el.textContent=t;el.className='msg'+(err?' err':'')}
+function hdr(extra){var h={apikey:cfg.key,Authorization:'Bearer '+(tok||cfg.key)};for(var k in extra||{})h[k]=extra[k];return h}
+function fill(v){v=v||{};$('en').checked=!!v.enabled;$('ti').value=v.title||'';$('ur').value=v.url||'';$('ap').checked=v.autoplay!==false;$('vo').value=v.volume==null?70:v.volume;$('vov').textContent=$('vo').value;pv()}
+function pv(){var u=$('ur').value.trim(),a=$('pv');if(u){if(a.getAttribute('src')!==u)a.src=u;a.style.visibility='visible'}else{a.removeAttribute('src');a.style.visibility='hidden'}}
+function getSettings(){
+  if(!remote){try{return Promise.resolve(JSON.parse(localStorage.getItem('wedding_music')||'null'))}catch(e){return Promise.resolve(null)}}
+  return fetch(base+'/rest/v1/settings?key=eq.music&select=value',{headers:hdr()}).then(function(r){return r.json()}).then(function(a){return a&&a[0]?a[0].value:null})}
+function show(){$('login').classList.add('hide');$('panel').classList.remove('hide');getSettings().then(fill).catch(function(){fill(null)})}
+function saveTok(j){tok=j.access_token;try{localStorage.setItem('adm_tok',JSON.stringify({a:j.access_token,r:j.refresh_token,e:Date.now()+(j.expires_in-60)*1000}))}catch(e){}}
+function refresh(){var s=null;try{s=JSON.parse(localStorage.getItem('adm_tok'))}catch(e){}if(!s)return Promise.reject();
+  if(s.e>Date.now()){tok=s.a;return Promise.resolve()}
+  return fetch(base+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.r})}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(saveTok)}
+if(!remote){$('demo').classList.remove('hide');$('upbox').classList.add('hide');show()}
+else{refresh().then(show).catch(function(){$('login').classList.remove('hide')})}
+$('login').addEventListener('submit',function(e){e.preventDefault();var b=$('lbtn');b.disabled=true;setMsg($('lmsg'),'Đang đăng nhập…');
+  fetch(base+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value})})
+  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){saveTok(j);$('pw').value='';setMsg($('lmsg'),'');show()})
+  .catch(function(){setMsg($('lmsg'),'Sai email hoặc mật khẩu.',true)}).then(function(){b.disabled=false})});
+$('out').addEventListener('click',function(){try{localStorage.removeItem('adm_tok')}catch(e){}tok=null;if(remote){$('panel').classList.add('hide');$('login').classList.remove('hide')}});
+$('vo').addEventListener('input',function(){$('vov').textContent=$('vo').value;$('pv').volume=$('vo').value/100});
+$('ur').addEventListener('change',pv);
+$('fi').addEventListener('change',function(){var f=this.files[0];if(!f)return;
+  if(f.size>10*1024*1024){setMsg($('msg'),'File quá lớn (tối đa 10MB).',true);return}
+  if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|ogg|wav|aac)$/i.test(f.name)){setMsg($('msg'),'Vui lòng chọn file âm thanh.',true);return}
+  var ext=(f.name.match(/\.[a-z0-9]+$/i)||['.mp3'])[0].toLowerCase(),name='nhac-'+Date.now()+ext;
+  setMsg($('msg'),'Đang tải lên…');$('fn').textContent=f.name;
+  fetch(base+'/storage/v1/object/'+BUCKET+'/'+name,{method:'POST',headers:hdr({'Content-Type':f.type||'audio/mpeg','x-upsert':'true'}),body:f})
+  .then(function(r){if(!r.ok)throw r.status;$('ur').value=base+'/storage/v1/object/public/'+BUCKET+'/'+name;if(!$('ti').value)$('ti').value=f.name.replace(/\.[^.]+$/,'');pv();setMsg($('msg'),'Đã tải lên. Bấm "Lưu cài đặt" để áp dụng.')})
+  .catch(function(c){setMsg($('msg'),c===401||c===403?'Phiên đăng nhập hết hạn hoặc không đủ quyền, hãy đăng nhập lại.':'Tải lên thất bại.',true)})});
+$('save').addEventListener('click',function(){
+  var u=$('ur').value.trim();
+  if(u&&!/^https?:\/\//i.test(u)){setMsg($('msg'),'Liên kết phải bắt đầu bằng http:// hoặc https://',true);return}
+  if($('en').checked&&!u){setMsg($('msg'),'Hãy nhập liên kết hoặc tải file nhạc lên trước khi bật.',true);return}
+  var v={enabled:$('en').checked,title:$('ti').value.trim(),url:u,autoplay:$('ap').checked,volume:+$('vo').value};
+  var b=$('save');b.disabled=true;setMsg($('msg'),'Đang lưu…');
+  var p;
+  if(!remote){try{localStorage.setItem('wedding_music',JSON.stringify(v));p=Promise.resolve()}catch(e){p=Promise.reject(0)}}
+  else p=refresh().then(function(){return fetch(base+'/rest/v1/settings?on_conflict=key',{method:'POST',headers:hdr({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({key:'music',value:v})})}).then(function(r){if(!r.ok)throw r.status});
+  p.then(function(){setMsg($('msg'),'Đã lưu. Thiệp sẽ cập nhật ở lần mở tiếp theo ✓')})
+   .catch(function(c){setMsg($('msg'),c===401||c===403?'Phiên đăng nhập hết hạn hoặc không đủ quyền, hãy đăng nhập lại.':'Lưu thất bại, vui lòng thử lại.',true)}).then(function(){b.disabled=false})});
+</script>
+</body>
+</html>

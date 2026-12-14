@@ -39,3 +39,23 @@ drop policy if exists "wishes_insert" on public.wishes;
 -- Khách chỉ xem lời chúc chưa bị ẩn, và chỉ được thêm mới
 create policy "wishes_select" on public.wishes for select to anon using (hidden = false);
 create policy "wishes_insert" on public.wishes for insert to anon with check (true);
+
+-- ===== Cài đặt nhạc nền (admin.html) =====
+create table if not exists public.settings (
+  key   text primary key,
+  value jsonb not null
+);
+alter table public.settings enable row level security;
+drop policy if exists "settings_select" on public.settings;
+drop policy if exists "settings_write"  on public.settings;
+-- Khách đọc được cài đặt; chỉ tài khoản admin (đã đăng nhập) mới được ghi
+create policy "settings_select" on public.settings for select to anon, authenticated using (true);
+create policy "settings_write"  on public.settings for all to authenticated using (true) with check (true);
+
+-- Kho file nhạc (public, tối đa 10MB, chỉ nhận audio)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('music', 'music', true, 10485760, array['audio/mpeg','audio/mp3','audio/mp4','audio/x-m4a','audio/aac','audio/ogg','audio/wav','audio/x-wav'])
+on conflict (id) do update set public = true, file_size_limit = 10485760;
+drop policy if exists "music_admin_write" on storage.objects;
+create policy "music_admin_write" on storage.objects for all to authenticated
+  using (bucket_id = 'music') with check (bucket_id = 'music');
