@@ -35,12 +35,20 @@ audio{width:100%;height:40px;margin-top:10px;display:block}
 .top{display:flex;justify-content:space-between;align-items:center}
 a{color:#8A5A4C}
 .hide{display:none!important}
+.tabs{display:flex;gap:8px;margin-top:14px}.tabs button{flex:1;background:transparent;color:#8A5A4C;border:1px solid #D9A48F;padding:9px}.tabs button.on{background:#C98F7E;color:#fff;border-color:#C98F7E}
+.fl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}.fl button{padding:6px 14px;font-size:12.5px}.fl button.on{background:#8A5A4C;color:#fff;border-color:#8A5A4C}
+.wi{background:#FFFAF2;border:1px solid #E5CFC0;border-left:3px solid #D9A48F;border-radius:6px;padding:10px 12px;margin-top:10px}
+.wi.h{opacity:.6;border-left-color:#B3402E;background:#F6E9E4}
+.wi .n{font-weight:600;color:#8A5A4C}.wi .t{font-size:11px;color:#A58C80;margin-left:6px}.wi .tag{font-size:11px;color:#B3402E;margin-left:6px}
+.wi .m{margin-top:3px;white-space:pre-wrap;word-break:break-word;font-size:14px}
+.wi .a{display:flex;gap:8px;margin-top:8px}.wi .a button{padding:5px 14px;font-size:12px}
+button.del{background:transparent;color:#B3402E;border:1px solid #D9A9A0}button.del:hover{background:#F6E0DB}
 </style>
 </head>
 <body>
 <div class="w">
   <h1>Quản trị thiệp cưới</h1>
-  <div class="sub">Cài đặt nhạc nền · <a href="index.html" target="_blank" rel="noopener">Xem thiệp</a></div>
+  <div class="sub">Nhạc nền & lời chúc · <a href="index.html" target="_blank" rel="noopener">Xem thiệp</a> · <a href="#" id="out">Đăng xuất</a></div>
   <div class="demo hide" id="demo"><b>Chế độ thử:</b> chưa cấu hình Supabase trong <code>config.js</code>, cài đặt chỉ lưu trên trình duyệt này (không có mật khẩu). Chỉ dùng được liên kết nhạc, chưa tải file lên được.</div>
 
   <form class="card hide" id="login" autocomplete="on">
@@ -52,8 +60,15 @@ a{color:#8A5A4C}
   </form>
 
   <div id="panel" class="hide">
-    <div class="card">
-      <div class="top"><h2 style="margin:0">Nhạc nền</h2><button class="ghost" id="out" style="padding:6px 14px;font-size:12px">Đăng xuất</button></div>
+    <div class="tabs" role="tablist"><button id="tm" class="on" role="tab">🎵 Nhạc nền</button><button id="tw" role="tab">💌 Lời chúc</button></div>
+    <div class="card" id="wcard" style="display:none">
+      <div class="top"><h2 style="margin:0">Duyệt lời chúc</h2><button class="ghost" id="wrf" style="padding:6px 14px;font-size:12px">Làm mới</button></div>
+      <div class="fl" style="margin-top:12px"><button class="ghost on" data-f="all">Tất cả</button><button class="ghost" data-f="vis">Đang hiện</button><button class="ghost" data-f="hid">Đã ẩn</button><span class="note" id="wct" style="margin:0 0 0 auto"></span></div>
+      <div id="wlist"></div>
+      <div class="msg" id="wmsg" role="status"></div>
+    </div>
+    <div class="card" id="mcard">
+      <h2>Nhạc nền</h2>
       <div class="row"><span>Hiển thị đĩa nhạc ở thiệp</span><label class="sw"><input type="checkbox" id="en" aria-label="Bật nhạc"><i></i></label></div>
       <label for="ti">Tên bài hát (tuỳ chọn)</label><input type="text" id="ti" maxlength="80" placeholder="VD: Marry You">
       <label for="ur">Liên kết file nhạc (mp3, m4a, ogg…)</label><input type="url" id="ur" placeholder="https://…/nhac.mp3">
@@ -90,7 +105,7 @@ $('login').addEventListener('submit',function(e){e.preventDefault();var b=$('lbt
   fetch(base+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value})})
   .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){saveTok(j);$('pw').value='';setMsg($('lmsg'),'');show()})
   .catch(function(){setMsg($('lmsg'),'Sai email hoặc mật khẩu.',true)}).then(function(){b.disabled=false})});
-$('out').addEventListener('click',function(){try{localStorage.removeItem('adm_tok')}catch(e){}tok=null;if(remote){$('panel').classList.add('hide');$('login').classList.remove('hide')}});
+$('out').addEventListener('click',function(e){e.preventDefault();try{localStorage.removeItem('adm_tok')}catch(e){}tok=null;if(remote){$('panel').classList.add('hide');$('login').classList.remove('hide')}});
 $('vo').addEventListener('input',function(){$('vov').textContent=$('vo').value;$('pv').volume=$('vo').value/100});
 $('ur').addEventListener('change',pv);
 $('fi').addEventListener('change',function(){var f=this.files[0];if(!f)return;
@@ -112,6 +127,37 @@ $('save').addEventListener('click',function(){
   else p=refresh().then(function(){return fetch(base+'/rest/v1/settings?on_conflict=key',{method:'POST',headers:hdr({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({key:'music',value:v})})}).then(function(r){if(!r.ok)throw r.status});
   p.then(function(){setMsg($('msg'),'Đã lưu. Thiệp sẽ cập nhật ở lần mở tiếp theo ✓')})
    .catch(function(c){setMsg($('msg'),c===401||c===403?'Phiên đăng nhập hết hạn hoặc không đủ quyền, hãy đăng nhập lại.':'Lưu thất bại, vui lòng thử lại.',true)}).then(function(){b.disabled=false})});
+
+/* ===== Duyệt lời chúc ===== */
+var W=[],WF='all',LSW='wishes_local_v1';
+function tab(w){$('tm').classList.toggle('on',!w);$('tw').classList.toggle('on',w);$('mcard').style.display=w?'none':'';$('wcard').style.display=w?'':'none';if(w)wload()}
+$('tm').addEventListener('click',function(){tab(false)});$('tw').addEventListener('click',function(){tab(true)});$('wrf').addEventListener('click',wload);
+[].forEach.call(document.querySelectorAll('.fl [data-f]'),function(b){b.addEventListener('click',function(){WF=b.getAttribute('data-f');[].forEach.call(document.querySelectorAll('.fl [data-f]'),function(x){x.classList.toggle('on',x===b)});wdraw()})});
+function wapi(path,opt){return refresh().then(function(){opt=opt||{};opt.headers=hdr(Object.assign({'Content-Type':'application/json'},opt.headers||{}));return fetch(base+'/rest/v1/'+path,opt)}).then(function(r){if(!r.ok)throw r.status;return r.status===204?null:r.text().then(function(x){return x?JSON.parse(x):null})})}
+function wload(){setMsg($('wmsg'),'Đang tải…');
+ var p=remote?wapi((cfg.table||'wishes')+'?select=id,name,message,hidden,created_at&order=created_at.desc&limit=500'):new Promise(function(ok){var a=[];try{a=JSON.parse(localStorage.getItem(LSW)||'[]')}catch(e){}ok(a)});
+ p.then(function(a){W=a||[];setMsg($('wmsg'),'');wdraw()}).catch(function(c){setMsg($('wmsg'),c===401||c===403?'Phiên đăng nhập hết hạn hoặc không đủ quyền, hãy đăng nhập lại.':'Không tải được lời chúc.',true)})}
+function wsave(id,patch,del){
+ if(!remote){var a=[];try{a=JSON.parse(localStorage.getItem(LSW)||'[]')}catch(e){}
+  a=del?a.filter(function(w){return w.id!==id}):a.map(function(w){if(w.id===id)for(var k in patch)w[k]=patch[k];return w});localStorage.setItem(LSW,JSON.stringify(a));return Promise.resolve()}
+ return wapi((cfg.table||'wishes')+'?id=eq.'+encodeURIComponent(id),del?{method:'DELETE'}:{method:'PATCH',body:JSON.stringify(patch),headers:{Prefer:'return=minimal'}})}
+function wdraw(){
+ var box=$('wlist');box.innerHTML='';var hid=W.filter(function(w){return w.hidden}).length;
+ $('wct').textContent=W.length+' lời chúc · '+hid+' ẩn';
+ var L=W.filter(function(w){return WF==='all'||(WF==='hid')===!!w.hidden});
+ if(!L.length){var e=document.createElement('div');e.className='note';e.style.marginTop='12px';e.textContent='Không có lời chúc nào.';box.appendChild(e);return}
+ L.forEach(function(w){
+  var d=document.createElement('div');d.className='wi'+(w.hidden?' h':'');
+  var h=document.createElement('div'),n=document.createElement('span'),t=document.createElement('span'),m=document.createElement('div'),a=document.createElement('div');
+  n.className='n';n.textContent=w.name;t.className='t';t.textContent=new Date(w.created_at).toLocaleString('vi-VN');h.appendChild(n);h.appendChild(t);
+  if(w.hidden){var g=document.createElement('span');g.className='tag';g.textContent='Đã ẩn';h.appendChild(g)}
+  m.className='m';m.textContent=w.message;a.className='a';
+  var b1=document.createElement('button');b1.className='ghost';b1.textContent=w.hidden?'Hiện lại':'Ẩn';
+  b1.addEventListener('click',function(){b1.disabled=true;wsave(w.id,{hidden:!w.hidden}).then(function(){w.hidden=!w.hidden;wdraw()}).catch(function(){b1.disabled=false;setMsg($('wmsg'),'Thao tác thất bại.',true)})});
+  var b2=document.createElement('button');b2.className='del';b2.textContent='Xoá';
+  b2.addEventListener('click',function(){if(!confirm('Xoá vĩnh viễn lời chúc của "'+w.name+'"?'))return;b2.disabled=true;wsave(w.id,null,true).then(function(){W=W.filter(function(x){return x!==w});wdraw()}).catch(function(){b2.disabled=false;setMsg($('wmsg'),'Xoá thất bại.',true)})});
+  a.appendChild(b1);a.appendChild(b2);d.appendChild(h);d.appendChild(m);d.appendChild(a);box.appendChild(d)});
+}
 </script>
 </body>
 </html>

@@ -59,3 +59,8 @@ on conflict (id) do update set public = true, file_size_limit = 10485760;
 drop policy if exists "music_admin_write" on storage.objects;
 create policy "music_admin_write" on storage.objects for all to authenticated
   using (bucket_id = 'music') with check (bucket_id = 'music');
+
+-- ===== Duyệt lời chúc trong admin.html =====
+-- Admin (đã đăng nhập) xem được cả lời chúc đã ẩn, ẩn/hiện (cột hidden) và xoá
+drop policy if exists "wishes_admin" on public.wishes;
+create policy "wishes_admin" on public.wishes for all to authenticated using (true) with check (true);

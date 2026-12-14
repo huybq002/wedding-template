@@ -22,4 +22,5 @@ Khi chưa điền cấu hình, lời chúc chỉ lưu tạm trên trình duyệt
 - Trang quản trị: `/admin.html` (không được index). Bật/tắt đĩa nhạc, nhập tên bài, dán link mp3 hoặc tải file lên (tối đa 10MB), chọn tự phát và âm lượng.
 - Ở thiệp, khách thấy đĩa nhạc nhỏ xoay khi phát: chạm để bật/tắt, kéo để di chuyển khắp màn hình (vị trí được nhớ). Nhạc tự phát ở lần chạm đầu tiên vì trình duyệt không cho phát khi chưa có thao tác.
 - Tạo tài khoản admin: Supabase Dashboard > Authentication > Users > Add user (email + mật khẩu), rồi đăng nhập ở `/admin.html`. Quyền ghi cài đặt và kho nhạc chỉ dành cho tài khoản đã đăng nhập (đã khai báo trong `supabase.sql`; nên tắt "Allow new users to sign up" ở Authentication > Providers > Email để không ai tự đăng ký).
+- Tab **Lời chúc** trong admin: xem tất cả lời chúc (kể cả đã ẩn), lọc Tất cả / Đang hiện / Đã ẩn, bấm **Ẩn** (hiện lại được) hoặc **Xoá** vĩnh viễn. Cần chạy lại `supabase.sql` để admin có quyền này.
 - Chưa cấu hình `config.js`: admin chạy chế độ thử, lưu trên trình duyệt này, chỉ dùng được link nhạc.
