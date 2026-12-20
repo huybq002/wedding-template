@@ -114,7 +114,7 @@ $('fi').addEventListener('change',function(){var f=this.files[0];if(!f)return;
   var ext=(f.name.match(/\.[a-z0-9]+$/i)||['.mp3'])[0].toLowerCase(),name='nhac-'+Date.now()+ext;
   setMsg($('msg'),'Đang tải lên…');$('fn').textContent=f.name;
   fetch(base+'/storage/v1/object/'+BUCKET+'/'+name,{method:'POST',headers:hdr({'Content-Type':f.type||'audio/mpeg','x-upsert':'true'}),body:f})
-  .then(function(r){if(!r.ok)throw r.status;$('ur').value=base+'/storage/v1/object/public/'+BUCKET+'/'+name;if(!$('ti').value)$('ti').value=f.name.replace(/\.[^.]+$/,'');pv();setMsg($('msg'),'Đã tải lên. Bấm "Lưu cài đặt" để áp dụng.')})
+  .then(function(r){if(!r.ok)throw r.status;$('ur').value=base+'/storage/v1/object/public/'+BUCKET+'/'+name;$('en').checked=true;if(!$('ti').value)$('ti').value=f.name.replace(/\.[^.]+$/,'');pv();setMsg($('msg'),'Đã tải lên, đang lưu cài đặt…');$('save').click()})
   .catch(function(c){setMsg($('msg'),c===401||c===403?'Phiên đăng nhập hết hạn hoặc không đủ quyền, hãy đăng nhập lại.':'Tải lên thất bại.',true)})});
 $('save').addEventListener('click',function(){
   var u=$('ur').value.trim();
@@ -125,7 +125,7 @@ $('save').addEventListener('click',function(){
   var p;
   if(!remote){try{localStorage.setItem('wedding_music',JSON.stringify(v));p=Promise.resolve()}catch(e){p=Promise.reject(0)}}
   else p=refresh().then(function(){return fetch(base+'/rest/v1/settings?on_conflict=key',{method:'POST',headers:hdr({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({key:'music',value:v})})}).then(function(r){if(!r.ok)throw r.status});
-  p.then(function(){setMsg($('msg'),'Đã lưu. Thiệp sẽ cập nhật ở lần mở tiếp theo ✓')})
+  p.then(function(){setMsg($('msg'),v.enabled?'Đã lưu. Nhạc ĐANG BẬT, thiệp sẽ phát nhạc ở lần mở tiếp theo ✓':'Đã lưu, nhưng nhạc đang TẮT nên thiệp không hiện đĩa nhạc. Bật công tắc rồi lưu lại nếu muốn phát nhạc.')})
    .catch(function(c){setMsg($('msg'),c===401||c===403?'Phiên đăng nhập hết hạn hoặc không đủ quyền, hãy đăng nhập lại.':'Lưu thất bại, vui lòng thử lại.',true)}).then(function(){b.disabled=false})});
 
 /* ===== Duyệt lời chúc ===== */

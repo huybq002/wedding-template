@@ -136,6 +136,12 @@ body{overflow-x:hidden}
 #disc .ic{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;pointer-events:none}
 #disc .tip{position:absolute;right:62px;top:50%;transform:translateY(-50%);white-space:nowrap;background:#42291F;color:#FBF3E8;font:400 12px 'Be Vietnam Pro',sans-serif;padding:6px 10px;border-radius:14px;pointer-events:none;opacity:0;transition:opacity .3s}
 #disc.hint .tip{opacity:.92}
+#splash{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#E6C6B8;color:#6B4235;text-align:center;padding:24px;transition:opacity .5s}
+#splash.on{display:flex}#splash.out{opacity:0;pointer-events:none}
+#splash .nm{font:400 52px/1.15 'Great Vibes',cursive;color:#7A3F33}
+#splash .sm{font:400 12px 'Be Vietnam Pro',sans-serif;letter-spacing:2px}
+#splash button{margin-top:10px;border:0;border-radius:26px;background:#8A5A4C;color:#fff;font:500 15px 'Be Vietnam Pro',sans-serif;padding:13px 30px;cursor:pointer;box-shadow:0 6px 18px rgba(110,70,55,.3);animation:beat 1.6s ease-in-out infinite}
+#splash .dk{width:64px;height:64px}#splash .dk svg{width:100%;height:100%;animation:spin 5s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#disc svg{animation:none}}
 </style>
@@ -303,7 +309,13 @@ body{overflow-x:hidden}
     <svg class="heart" style="left:71%;width:12px;animation-duration:10s;animation-delay:-7s" viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="#D9A99A"/></svg>
     <svg class="heart" style="left:81%;width:17px;animation-duration:13s;animation-delay:-11s" viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="#E5BFB0"/></svg>
     <svg class="heart" style="left:91%;width:14px;animation-duration:11s;animation-delay:-2s" viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="#C98F7E"/></svg>
-  </div>  <button id="disc" type="button" aria-label="Bật/tắt nhạc nền (kéo để di chuyển)">
+  </div>  <div id="splash" role="dialog" aria-label="Mở thiệp cưới">
+    <div class="sm">THƯ MỜI CƯỚI</div>
+    <div class="dk"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#2E1B15"/><circle cx="32" cy="32" r="26" fill="none" stroke="#5A3A2E" stroke-width=".8"/><circle cx="32" cy="32" r="21" fill="none" stroke="#5A3A2E" stroke-width=".8"/><circle cx="32" cy="32" r="16.5" fill="none" stroke="#5A3A2E" stroke-width=".8"/><circle cx="32" cy="32" r="11" fill="#E6C6B8"/><path d="M32 21a11 11 0 0 1 0 22" fill="#C98F7E"/><circle cx="32" cy="32" r="2.2" fill="#2E1B15"/></svg></div>
+    <div class="nm">Như Ngọc<br>&amp; Huỳnh Đức</div>
+    <button type="button" id="splashgo">Mở thiệp 💌</button>
+  </div>
+  <button id="disc" type="button" aria-label="Bật/tắt nhạc nền (kéo để di chuyển)">
     <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#2E1B15"/><circle cx="32" cy="32" r="26" fill="none" stroke="#5A3A2E" stroke-width=".8"/><circle cx="32" cy="32" r="21" fill="none" stroke="#5A3A2E" stroke-width=".8"/><circle cx="32" cy="32" r="16.5" fill="none" stroke="#5A3A2E" stroke-width=".8"/><path d="M12 22A24 24 0 0 1 24 10" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="32" r="11" fill="#E6C6B8"/><path d="M32 21a11 11 0 0 1 0 22" fill="#C98F7E"/><circle cx="32" cy="32" r="2.2" fill="#2E1B15"/></svg>
     <svg class="ic" id="discic" viewBox="0 0 24 24" aria-hidden="true" style="animation:none"></svg>
     <span class="tip" id="disctip">Chạm để mở nhạc 🎵</span>
@@ -445,7 +457,10 @@ fit();addEventListener('resize',fit);render();
   document.addEventListener('visibilitychange',function(){if(document.hidden&&!au.paused){au.pause();au._bg=true}else if(!document.hidden&&au._bg){au._bg=false;if(!off)play()}});
   if(v.autoplay&&!off){
    var go=function(e){if(e&&e.target&&e.target.closest&&e.target.closest('#disc'))return;ev.forEach(function(n){document.removeEventListener(n,go,true)});if(!off&&au.paused)play()},ev=['pointerup','keydown','touchend','click'];
-   play().then(function(ok){if(!ok){ev.forEach(function(n){document.addEventListener(n,go,true)});btn.classList.add('hint');setTimeout(function(){btn.classList.remove('hint')},7000)}});
+   play().then(function(ok){if(!ok){ev.forEach(function(n){document.addEventListener(n,go,true)});btn.classList.add('hint');setTimeout(function(){btn.classList.remove('hint')},7000);
+    /* trình duyệt chặn tự phát: hiện màn hình "Mở thiệp", chạm một lần là nhạc phát luôn */
+    var sp=$('splash');sp.classList.add('on');
+    $('splashgo').addEventListener('click',function(){off=false;try{sessionStorage.removeItem('music_off')}catch(x){}ev.forEach(function(n){document.removeEventListener(n,go,true)});play();sp.classList.add('out');setTimeout(function(){sp.classList.remove('on')},550)})}});
   }else{btn.classList.add('hint');setTimeout(function(){btn.classList.remove('hint')},6000)}
  }
  load().then(setup).catch(function(){});
