@@ -91,9 +91,13 @@ html,body{margin:0;background:#F7EEE3}
 body{overflow-x:hidden}
 #stage{position:relative;width:420px;margin:0 auto}
 #root{position:relative;width:420px;box-sizing:border-box;background:#F7EEE3;color:#42291F;font-family:'Cormorant Garamond',serif;padding:24px 0 40px}
-#bk{display:flex;flex-direction:column;align-items:center;gap:28px}
-.pg{position:relative;flex:none;width:360px;height:700px;box-sizing:border-box;background:#FBF3E8;border:1px solid #E5CFC0;border-left:8px solid #D9B8A8;border-radius:2px 8px 8px 2px;box-shadow:0 2px 12px rgba(66,41,31,.16);overflow:hidden;isolation:isolate}
+#bk{display:flex;flex-direction:column;align-items:center;gap:14px}
+.pg{position:relative;flex:none;width:360px;height:700px;box-sizing:border-box;background:#FBF3E8;border:1px solid #D9B8A8;border-radius:18px;box-shadow:0 1px 0 #fff inset,0 10px 30px rgba(110,70,55,.14),0 2px 6px rgba(110,70,55,.08);overflow:hidden;isolation:isolate}
 .pg:not(.cur) .in,.pg:not(.cur) .arch{opacity:0}
+.pg.cv{border-color:#C99B8A}
+.pg+.pg{margin-top:0}
+.sep{display:flex;align-items:center;justify-content:center;gap:10px;width:200px;height:20px;margin:-8px 0;color:#D9A48F}
+.sep i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#D9B8A8)}.sep i+svg+i{background:linear-gradient(270deg,transparent,#D9B8A8)}
 .pg.wsh{height:auto;min-height:700px;padding-bottom:34px}
 .hint{position:absolute;left:0;bottom:22px;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:'Be Vietnam Pro',sans-serif;font-size:13px;color:#6B4235}
 .hint svg{animation:bob 1.6s ease-in-out infinite}
@@ -152,7 +156,7 @@ body{overflow-x:hidden}
     </defs>
   </svg>
   <main id="bk">
-    <div class="pg cv" data-n="0" style="background:#E6C6B8;border-color:#D4AC9C;border-left-color:#D4AC9C;color:#6B4235;text-align:center">
+    <div class="pg cv" data-n="0" style="background:#E6C6B8;color:#6B4235;text-align:center">
       <svg aria-hidden="true" style="position:absolute;left:0;top:0;width:351px;height:698px;z-index:-1;color:#8A5A4C" viewBox="0 0 351 698"><rect width="351" height="698" fill="url(#pc)"/><use href="#cn" transform="translate(14 14)"/><use href="#cn" transform="translate(337 14) scale(-1 1)"/><use href="#cn" transform="translate(14 684) scale(1 -1)"/><use href="#cn" transform="translate(337 684) scale(-1 -1)"/><g fill="none" stroke="currentColor"><path stroke-width="1.4" d="M72 20H279 M72 678H279 M20 72V626 M331 72V626"/><path stroke-width=".7" d="M72 28H279 M72 670H279 M28 72V626 M323 72V626"/></g><use href="#mid" transform="translate(175.5 20)"/><use href="#mid" transform="translate(175.5 678)"/><use href="#mid" transform="translate(20 349.0) rotate(90)"/><use href="#mid" transform="translate(331 349.0) rotate(90)"/></svg>
       <div style="position:absolute;left:0;top:44px;width:100%;font-family:'Be Vietnam Pro',sans-serif;font-size:12px;letter-spacing:2px;color:#6B4235">Thư mời cưới</div>
       <svg aria-hidden="true" style="position:absolute;left:55px;top:70px;width:240px;height:240px" viewBox="0 0 240 240" fill="none">
@@ -343,6 +347,9 @@ tick();setInterval(tick,1000);
 function fit(){var s=Math.min(innerWidth/420,1.3),e=$('stage');if('zoom' in e.style)e.style.zoom=s;else{e.style.transformOrigin='top center';e.style.transform='scale('+s+')'}}
 fit();addEventListener('resize',fit);render();
 
+/* dải trang trí giữa các trang */
+(function(){var h='<i></i><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="currentColor"/></svg><i></i>';
+ [].slice.call(document.querySelectorAll('#bk>.pg')).slice(1).forEach(function(p){var d=document.createElement('div');d.className='sep';d.setAttribute('aria-hidden','true');d.innerHTML=h;p.parentNode.insertBefore(d,p)})})();
 /* hiện từng trang khi cuộn tới */
 (function(){
  var secs=[].slice.call(document.querySelectorAll('.pg'));
